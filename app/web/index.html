@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the Orders</title>
+<meta name="description" content="Ask a shop's database a question in plain English. See the number, the SQL and the business definitions behind it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E%3Cpath d='M8 22V14M16 22V9M24 22v-5' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#ask">Ask the Orders</a>
+    <nav aria-label="Main">
+      <a href="#ask">Ask</a>
+      <a href="#results">Results</a>
+      <a href="#data">Data and definitions</a>
+    </nav>
+    <div class="src">Olist, about 100,000 real orders, 2016 to 2018</div>
+  </header>
+
+  <main>
+    <div id="ask">
+      <form class="ask" id="form">
+        <input id="in" aria-label="Your question" placeholder="Ask about orders, sales, customers, sellers or reviews" autocomplete="off" maxlength="300" required>
+        <button id="go">Ask</button>
+      </form>
+      <div class="samples" id="samples" role="group" aria-label="Sample questions"></div>
+      <div class="cols">
+        <div class="panel" id="answer" aria-live="polite"></div>
+        <aside class="panel side">
+          <h2>Tables used</h2>
+          <p id="maptext"></p>
+          <svg id="map" viewBox="0 0 400 392" role="img" aria-label="Map of the database tables"></svg>
+          <ul class="steps" id="steps"></ul>
+        </aside>
+      </div>
+    </div>
+
+    <div id="results" class="page" hidden>
+      <h1>How often does it give a wrong number without saying so?</h1>
+      <p class="say" id="finding"></p>
+      <div class="panel"><table id="summary"></table></div>
+      <div class="two">
+        <div class="panel"><h2>How an answer is marked</h2><p>The returned data is compared with a checked answer. The SQL text is ignored, because many queries can answer the same question. The 80 questions were held back while the app was built and each was asked once per setup.</p></div>
+        <div class="panel"><h2>Read this with care</h2><p>Many wrong answers without definitions were reasonable guesses, such as counting freight as revenue. A model cannot know a company's own rules. This is one dataset and two small models. One mark was judged unfair by hand: correcting it changes 20 wrong answers to 19.</p></div>
+      </div>
+      <h2 class="sub">Every question in the test</h2>
+      <p class="say">Amounts in this list are in Brazilian reais, exactly as tested.</p>
+      <div class="samples" id="filters" role="group" aria-label="Filter questions"></div>
+      <div class="panel list" id="questions"></div>
+    </div>
+
+    <div id="data" class="page" hidden>
+      <h1>The definitions behind every number</h1>
+      <p class="say">The app must follow these, and each answer names the ones it used. The figures show how far off a common mistake would be, measured on this data.</p>
+      <div class="panel"><table id="defs"></table></div>
+      <div class="two">
+        <div class="panel"><h2>What the data cannot answer</h2><ul class="plain" id="unavailable"></ul></div>
+        <div class="panel"><h2>About the data</h2><p>Real, anonymised orders from Olist, a Brazilian marketplace. The shop sold in Brazilian reais. Amounts are shown in rupees at <b id="rate"></b>, the average European Central Bank rate for January 2017 to August 2018. Months are complete from January 2017 to August 2018.</p><p class="gap">Source: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" rel="noopener" target="_blank">Brazilian E-Commerce Public Dataset by Olist</a>, licensed CC BY-NC-SA 4.0. Non-commercial use.</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="/web/app.js"></script>
+</body>
+</html>

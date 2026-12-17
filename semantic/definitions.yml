@@ -1,0 +1,166 @@
+# Business definitions. 'approved' marks a choice the project owner made. The rest are drafted by Claude.
+# right = the SQL the definition leads to; wrong = the tempting mistake. Both are run to measure the difference.
+status: The four business choices are approved by the project owner. The other definitions are drafts sent for review.
+definitions:
+  - id: customer
+    term: Customer
+    meaning: One person, identified by customer_unique_id. Never count customer_id, which is new for every order.
+    formula: "count(DISTINCT customers.customer_unique_id)"
+    example: Number of customers
+    right: SELECT count(DISTINCT customer_unique_id) FROM customers
+    wrong: SELECT count(DISTINCT customer_id) FROM customers
+    mistake: Counting customer_id
+
+  - id: repeat_customer
+    term: Repeat customer rate
+    meaning: Customers who ordered on two or more different days in the period, divided by customers who ordered at least once. Several orders on one day are a single visit. Counts orders of every status.
+    formula: "per customer_unique_id, count(DISTINCT order_purchase_timestamp::DATE) >= 2"
+    example: Repeat customer rate in 2017 (%)
+    approved: 2026-12-16
+    right: >-
+      WITH p AS (SELECT c.customer_unique_id, count(DISTINCT o.order_purchase_timestamp::DATE) AS days
+      FROM orders o JOIN customers c USING (customer_id) WHERE year(o.order_purchase_timestamp) = 2017 GROUP BY 1)
+      SELECT 100.0 * count(*) FILTER (WHERE days >= 2) / count(*) FROM p
+    wrong: >-
+      WITH p AS (SELECT customer_id, count(*) AS n FROM orders WHERE year(order_purchase_timestamp) = 2017 GROUP BY 1)
+      SELECT 100.0 * count(*) FILTER (WHERE n >= 2) / count(*) FROM p
+    mistake: Grouping by customer_id
+
+  - id: orders_placed
+    term: Number of orders
+    meaning: All orders placed, whatever their status, unless the question says delivered, cancelled and so on. Count from orders, not order_items, because some orders have no items listed.
+    example: Number of orders
+    right: SELECT count(*) FROM orders
+    wrong: SELECT count(*) FROM order_items
+    mistake: Counting item rows as orders
+
+  - id: revenue
+    term: Revenue (sales)
+    meaning: Sum of price in order_items for orders with status delivered. Leaves out freight.
+    formula: "sum(order_items.price) WHERE orders.order_status = 'delivered'"
+    example: Revenue, all time (R$)
+    approved: 2026-12-16
+    right: SELECT sum(i.price) FROM order_items i JOIN orders o USING (order_id) WHERE o.order_status = 'delivered'
+    wrong: SELECT sum(payment_value) FROM payments
+    mistake: Adding up all payments, which include freight and undelivered orders
+
+  - id: average_order_value
+    term: Average order value
+    meaning: Revenue divided by the number of delivered orders. Not the average item price.
+    formula: "sum(order_items.price) / count(DISTINCT orders.order_id) WHERE order_status = 'delivered'"
+    example: Average order value (R$)
+    right: >-
+      SELECT sum(i.price) / count(DISTINCT o.order_id) FROM orders o JOIN order_items i USING (order_id)
+      WHERE o.order_status = 'delivered'
+    wrong: SELECT avg(price) FROM order_items
+    mistake: Averaging the item prices
+
+  - id: amount_paid
+    term: Amount paid
+    meaning: Sum of payment_value. An order can have several payments and several items, so total the payments per order before joining order_items.
+    formula: "sum(payments.payment_value), never joined to order_items; per order, divide by count(DISTINCT order_id)"
+    example: Total amount paid (R$)
+    right: SELECT sum(payment_value) FROM payments
+    wrong: SELECT sum(p.payment_value) FROM payments p JOIN order_items i USING (order_id)
+    mistake: Joining payments directly to items
+
+  - id: units_sold
+    term: Units sold
+    meaning: Number of rows in order_items. order_item_id is a position within the order, not a quantity.
+    formula: "count(*) FROM order_items"
+    example: Units in all orders
+    right: SELECT count(*) FROM order_items
+    wrong: SELECT sum(order_item_id) FROM order_items
+    mistake: Adding up order_item_id
+
+  - id: cancellation_rate
+    term: Cancellation rate
+    meaning: Orders with status canceled (spelt with one l in the data) divided by all orders. Unavailable orders are reported separately.
+    formula: "100.0 * count(*) FILTER (WHERE order_status = 'canceled') / count(*)"
+    example: Cancellation rate (%)
+    approved: 2026-12-16
+    right: SELECT 100.0 * count(*) FILTER (WHERE order_status = 'canceled') / count(*) FROM orders
+    wrong: SELECT 100.0 * count(*) FILTER (WHERE order_status = 'cancelled') / count(*) FROM orders
+    mistake: Using the British spelling, which matches nothing
+
+  - id: late_delivery
+    term: Late delivery rate
+    meaning: Among delivered orders with a delivery date, the share delivered on a calendar day after the estimated day. Compare dates, not times, because the estimate is stored as midnight.
+    formula: "100.0 * avg((order_delivered_customer_date::DATE > order_estimated_delivery_date::DATE)::INT) WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL"
+    example: Late delivery rate (%)
+    approved: 2026-12-16
+    right: >-
+      SELECT 100.0 * avg((order_delivered_customer_date::DATE > order_estimated_delivery_date::DATE)::INT)
+      FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL
+    wrong: >-
+      SELECT 100.0 * avg((order_delivered_customer_date > order_estimated_delivery_date)::INT)
+      FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL
+    mistake: Comparing with midnight, so same-day arrivals look late
+
+  - id: delivery_time
+    term: Delivery time
+    meaning: Days from purchase to arrival at the customer, for delivered orders with a delivery date. Elapsed time, so 36 hours is 1.5 days.
+    formula: "epoch(order_delivered_customer_date - order_purchase_timestamp) / 86400 WHERE order_status = 'delivered'"
+    example: Average delivery time (days)
+    right: >-
+      SELECT avg(epoch(order_delivered_customer_date - order_purchase_timestamp)) / 86400 FROM orders
+      WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL
+    wrong: >-
+      SELECT avg(epoch(order_delivered_customer_date - order_delivered_carrier_date)) / 86400 FROM orders
+      WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL
+    mistake: Starting the clock at the courier handover
+
+  - id: review_score
+    term: Average review score
+    meaning: Average of review_score over review rows, 1 to 5. Do not join order_items first, because large orders would count more than once.
+    formula: "avg(reviews.review_score), never joined to order_items; filter with order_id IN (...)"
+    example: Average review score
+    right: SELECT avg(review_score) FROM reviews
+    wrong: SELECT avg(r.review_score) FROM reviews r JOIN order_items i USING (order_id)
+    mistake: Joining items first
+
+  - id: category
+    term: Product category
+    meaning: The English name from category_names. Use a LEFT JOIN and show products with no category as 'uncategorised', so their sales are not lost.
+    formula: "coalesce(category_names.product_category_name_english, 'uncategorised') with LEFT JOIN category_names"
+    example: Revenue across all categories (R$)
+    right: >-
+      SELECT sum(i.price) FROM order_items i JOIN orders o USING (order_id) JOIN products p USING (product_id)
+      LEFT JOIN category_names n USING (product_category_name) WHERE o.order_status = 'delivered'
+    wrong: >-
+      SELECT sum(i.price) FROM order_items i JOIN orders o USING (order_id) JOIN products p USING (product_id)
+      JOIN category_names n USING (product_category_name) WHERE o.order_status = 'delivered'
+    mistake: An inner join, which drops products with no category
+
+  - id: period
+    term: Period
+    meaning: Use order_purchase_timestamp. Months are complete only from January 2017 to August 2018, so compare years over the same months.
+    example: Change in orders, 2017 to 2018 (%)
+    right: >-
+      SELECT 100.0 * count(*) FILTER (WHERE year(order_purchase_timestamp) = 2018)
+      / count(*) FILTER (WHERE year(order_purchase_timestamp) = 2017) - 100
+      FROM orders WHERE month(order_purchase_timestamp) <= 8
+    wrong: >-
+      SELECT 100.0 * count(*) FILTER (WHERE year(order_purchase_timestamp) = 2018)
+      / count(*) FILTER (WHERE year(order_purchase_timestamp) = 2017) - 100 FROM orders
+    mistake: Comparing a full 2017 with a partial 2018
+
+  - id: active_seller
+    term: Active seller
+    meaning: A seller with at least one item in an order placed in the period.
+    formula: "count(DISTINCT order_items.seller_id), orders of every status"
+    example: Active sellers in August 2018
+    right: >-
+      SELECT count(DISTINCT i.seller_id) FROM order_items i JOIN orders o USING (order_id)
+      WHERE date_trunc('month', o.order_purchase_timestamp) = DATE '2018-08-01'
+    wrong: SELECT count(*) FROM sellers
+    mistake: Counting every registered seller
+
+unavailable:
+  - Profit, margin or cost. There are no cost figures.
+  - Stock levels.
+  - Returns and refunds. Only an order's status is recorded.
+  - Customer age, gender, name or contact details.
+  - Website visits, conversion rate and marketing spend.
+  - Discounts and coupons. Vouchers appear only as a payment type.
+  - Product and seller names. Only ids and product categories exist.

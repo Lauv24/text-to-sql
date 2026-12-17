@@ -1,0 +1,52 @@
+# What the model is told about each table. Columns are listed only where the name alone could mislead.
+orders:
+  description: One row per order. The centre of the database.
+  columns:
+    customer_id: Links to customers. Unique to this order, so it does not identify a person.
+    order_status: "One of: delivered, shipped, canceled, unavailable, invoiced, processing, created, approved."
+    order_purchase_timestamp: When the customer placed the order. Use this for any question about when.
+    order_delivered_carrier_date: When the courier received the parcel.
+    order_delivered_customer_date: When the customer received it. Empty if not delivered, and for 8 delivered orders.
+    order_estimated_delivery_date: The promised day, stored as midnight.
+customers:
+  description: One row per order's customer record, so one person can have several rows.
+  columns:
+    customer_id: Links to orders. One per order.
+    customer_unique_id: Identifies the person across orders.
+    customer_state: Two-letter Brazilian state code, such as SP.
+    customer_city: Lower case, without accents.
+order_items:
+  description: One row per unit in an order.
+  columns:
+    order_item_id: Position of the item in the order (1, 2, 3). Not a quantity.
+    price: Item price in Brazilian reais, without freight.
+    freight_value: Shipping charged for this item, in reais.
+    shipping_limit_date: The seller's deadline for handing the item to the courier.
+payments:
+  description: One row per payment. An order can be paid in several parts.
+  columns:
+    payment_type: "One of: credit_card, boleto, voucher, debit_card, not_defined."
+    payment_installments: Number of instalments chosen for this payment.
+    payment_value: Amount in reais, including freight.
+reviews:
+  description: Customer reviews. A few orders have more than one, and a few reviews cover more than one order.
+  columns:
+    review_score: 1 (worst) to 5 (best).
+    review_comment_message: Free text in Portuguese, often empty.
+products:
+  description: One row per product. Products have no name, only a category and measurements.
+  columns:
+    product_category_name: Category in Portuguese. Empty for 610 products. Join category_names for English.
+    product_name_length: Number of characters in the product's name, not the name itself.
+sellers:
+  description: One row per seller. Sellers have no name.
+  columns:
+    seller_state: Two-letter Brazilian state code.
+    seller_city: Typed by sellers, so spellings vary.
+category_names:
+  description: Portuguese category names with their English translation.
+  columns: {}
+geolocation:
+  description: One approximate point per zip code prefix. About 280 customer prefixes are missing.
+  columns:
+    zip_code_prefix: First five digits of the zip code. Joins to customer_zip_code_prefix or seller_zip_code_prefix.

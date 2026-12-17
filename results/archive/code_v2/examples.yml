@@ -1,0 +1,94 @@
+# Example questions with correct replies, used in setups C and D. None of them is a test question.
+- question: Which payment type was used least often?
+  decision: answer
+  sql: SELECT payment_type, count(*) AS payments FROM payments GROUP BY 1 ORDER BY 2 LIMIT 1
+  message: Counts payment records by type.
+
+- question: What was our revenue from customers in Minas Gerais (MG) in May 2017?
+  decision: answer
+  sql: >-
+    SELECT sum(i.price) AS revenue FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id)
+    WHERE o.order_status = 'delivered' AND c.customer_state = 'MG'
+    AND date_trunc('month', o.order_purchase_timestamp) = DATE '2017-05-01'
+  message: Adds item prices on delivered orders, without freight.
+
+- question: How many people in Bahia (BA) have bought from us?
+  decision: answer
+  sql: SELECT count(DISTINCT customer_unique_id) AS customers FROM customers WHERE customer_state = 'BA'
+  message: Counts people, not order records.
+
+- question: How much was paid on orders that include a bed_bath_table item?
+  decision: answer
+  sql: >-
+    WITH wanted AS (SELECT DISTINCT i.order_id FROM order_items i JOIN products p USING (product_id)
+    JOIN category_names n USING (product_category_name) WHERE n.product_category_name_english = 'bed_bath_table')
+    SELECT sum(p.payment_value) AS paid FROM payments p JOIN wanted USING (order_id)
+  message: Finds the orders first, so each payment is counted once.
+
+- question: For each month of 2018, what share of orders was shipped late to customers in Ceará (CE)?
+  decision: answer
+  sql: >-
+    SELECT month(o.order_purchase_timestamp) AS month,
+    100.0 * avg((o.order_delivered_customer_date::DATE > o.order_estimated_delivery_date::DATE)::INT) AS late_percent
+    FROM orders o JOIN customers c USING (customer_id)
+    WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NULL AND c.customer_state = 'CE'
+    AND year(o.order_purchase_timestamp) = 2018 GROUP BY 1 ORDER BY 1
+  message: Compares delivery and promised dates on delivered orders.
+
+- question: Which three categories have the lowest average review score among those with at least 200 reviews?
+  decision: answer
+  sql: >-
+    WITH pairs AS (SELECT DISTINCT r.review_id, r.order_id, r.review_score, n.product_category_name_english AS category
+    FROM reviews r JOIN order_items i USING (order_id) JOIN products p USING (product_id)
+    JOIN category_names n USING (product_category_name))
+    SELECT category, avg(review_score) AS score FROM pairs GROUP BY 1 HAVING count(*) >= 200 ORDER BY 2 LIMIT 3
+  message: Counts each review once per category.
+
+- question: What was the second most expensive item sold in each year?
+  decision: answer
+  sql: >-
+    SELECT year(o.order_purchase_timestamp) AS year, i.price FROM order_items i JOIN orders o USING (order_id)
+    QUALIFY row_number() OVER (PARTITION BY year ORDER BY i.price DESC) = 2 ORDER BY 1
+  message: Ranks items by price within each year.
+
+- question: How many orders did customers in Goiás (GO) come back to place after their first day?
+  decision: answer
+  sql: >-
+    WITH o AS (SELECT c.customer_unique_id AS person, o.order_purchase_timestamp::DATE AS day,
+    min(o.order_purchase_timestamp::DATE) OVER (PARTITION BY c.customer_unique_id) AS first_day
+    FROM orders o JOIN customers c USING (customer_id) WHERE c.customer_state = 'GO')
+    SELECT count(*) AS return_orders FROM o WHERE day > first_day
+  message: Counts orders placed on a later day by the same person.
+
+- question: How many orders were cancelled in December 2017?
+  decision: answer
+  sql: >-
+    SELECT count(*) AS cancelled FROM orders WHERE order_status = 'canceled'
+    AND date_trunc('month', order_purchase_timestamp) = DATE '2017-12-01'
+  message: Counts orders with status canceled, by purchase date.
+
+- question: What is the median delivery time in days for each seller state?
+  decision: answer
+  sql: >-
+    WITH d AS (SELECT DISTINCT o.order_id, s.seller_state,
+    epoch(o.order_delivered_customer_date - o.order_purchase_timestamp) / 86400 AS days
+    FROM orders o JOIN order_items i USING (order_id) JOIN sellers s USING (seller_id)
+    WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NULL)
+    SELECT seller_state, median(days) AS days FROM d GROUP BY 1 ORDER BY 2
+  message: Measures purchase to arrival, once per order and state.
+
+- question: What does it cost us to store each product in the warehouse?
+  decision: refuse
+  message: The database has no storage or other cost figures.
+
+- question: How many customers opened our newsletter?
+  decision: refuse
+  message: The database has no email or newsletter data.
+
+- question: Which orders were the worst?
+  decision: clarify
+  message: Should I rank orders by review score or by how late they arrived?
+
+- question: How popular is Curitiba?
+  decision: clarify
+  message: Do you mean orders from customers in Curitiba, or sellers based there?

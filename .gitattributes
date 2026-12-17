@@ -1,0 +1,2 @@
+# Keep every byte as it is, so the hashes in eval/frozen.json can be checked
+* -text

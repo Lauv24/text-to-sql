@@ -1,0 +1,11 @@
+{
+  "rate": 19.8,
+  "from": "BRL",
+  "to": "INR",
+  "period": "January 2017 to August 2018",
+  "days": 426,
+  "lowest": 16.9945,
+  "highest": 22.025,
+  "source": "European Central Bank daily reference rates, via frankfurter.dev",
+  "fetched": "2026-12-17"
+}

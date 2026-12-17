@@ -1,0 +1,17 @@
+{
+ "eval/RULES.md": "c41e220bdb891d67bcc90b6b05f80735f0d7edca57d096f993086998550cdb0e",
+ "eval/questions.yml": "3b8dad929a9f6a8d06bc99327a3577b2a7e36a0676fa0ca35eebe03008db1463",
+ "scripts/final_report.py": "5061c1fa2a160b9e021b78085652092273873c9723f27872fe9840cbbb490af8",
+ "scripts/run_eval.py": "d0fd5d966d42305b3de8385d0acd9043e611a94286e999f0c31562b1cc7df2a1",
+ "semantic/definitions.yml": "c20f757efb72b6ee8e14ff936b1fefe397861bddb37151a0bb0165a7827975b3",
+ "semantic/examples.yml": "6013d95bf7312cf48e01b3270771fbfd0de88c04d97340c9b6e7c9f52777d73b",
+ "semantic/tables.yml": "e1ffba6c7689e3a8713940eeb801537da3f31a62ec6d5d43706e5d261e8b860a",
+ "src/asksql/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "src/asksql/bm25.py": "d25a4e16c8b169c21deadf5867f1caf7086376d2b2508e54e0f375a4dbb55650",
+ "src/asksql/build_db.py": "4875b5f59bd785cc948f8d1795610774ee5ae53fd5c9bf5eee406c911dcfe17f",
+ "src/asksql/llm.py": "2c9e49ec8f311b4c3dba59050e43dd08f6d589b6cc252f8fdcae9f15cea7f90f",
+ "src/asksql/pipeline.py": "e768de5987ab5d95039feb7da8925b99cfeee3024d4551488cc8c2a42f482d29",
+ "src/asksql/safety.py": "c6dd3f4a934e1f97272b702fab58263a98778f375dd8c09a38ad83e9bfe3faf6",
+ "src/asksql/score.py": "ec81868842af4d788db0bfe288fbb667ea0517182119e901c807f1bcc3aae6eb",
+ "src/asksql/semantic.py": "68925961ea9763d2080152a7ed2b36fbe3b7a7ef981edc9e8d162e3718ca76d9"
+}

@@ -1,0 +1,905 @@
+# 120 test questions: 40 dev, 80 test (seeded random split within each type). Gold SQL is checked by scripts/verify_gold.py.
+- id: S01
+  split: test
+  type: simple
+  question: How many orders were placed in March 2018?
+  expect: answer
+  sql: SELECT count(*) FROM orders WHERE date_trunc('month', order_purchase_timestamp) = DATE '2018-03-01'
+- id: S02
+  split: test
+  type: simple
+  question: How many orders have the status shipped?
+  expect: answer
+  sql: SELECT count(*) FROM orders WHERE order_status = 'shipped'
+- id: S03
+  split: dev
+  type: simple
+  question: How many sellers are based in the state of Paraná (PR)?
+  expect: answer
+  sql: SELECT count(*) FROM sellers WHERE seller_state = 'PR'
+- id: S04
+  split: test
+  type: simple
+  question: What is the highest price of a single item?
+  expect: answer
+  sql: SELECT max(price) FROM order_items
+- id: S05
+  split: test
+  type: simple
+  question: How many products weigh more than 10 kg?
+  expect: answer
+  sql: SELECT count(*) FROM products WHERE product_weight_g > 10000
+- id: S06
+  split: dev
+  type: simple
+  question: How many payment records used boleto?
+  expect: answer
+  sql: SELECT count(*) FROM payments WHERE payment_type = 'boleto'
+- id: S07
+  split: dev
+  type: simple
+  question: What is the total value of all voucher payments?
+  expect: answer
+  sql: SELECT sum(payment_value) FROM payments WHERE payment_type = 'voucher'
+- id: S08
+  split: test
+  type: simple
+  question: How many reviews gave a score of 1?
+  expect: answer
+  sql: SELECT count(*) FROM reviews WHERE review_score = 1
+- id: S09
+  split: test
+  type: simple
+  question: How many order items had a freight charge of zero?
+  expect: answer
+  sql: SELECT count(*) FROM order_items WHERE freight_value = 0
+- id: S10
+  split: test
+  type: simple
+  question: How many payment records are there for each payment type?
+  expect: answer
+  sql: SELECT payment_type, count(*) AS n FROM payments GROUP BY 1 ORDER BY 2 DESC
+- id: S11
+  split: test
+  type: simple
+  question: What percentage of reviews gave 5 stars?
+  expect: answer
+  sql: SELECT 100.0 * count(*) FILTER (WHERE review_score = 5) / count(*) FROM reviews
+- id: S12
+  split: test
+  type: simple
+  question: How many different product categories appear in the products table?
+  expect: answer
+  sql: SELECT count(DISTINCT product_category_name) FROM products
+- id: S13
+  split: test
+  type: simple
+  question: Which five states have the most sellers, and how many does each have?
+  expect: answer
+  sql: SELECT seller_state, count(*) AS n FROM sellers GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+- id: S14
+  split: test
+  type: simple
+  question: How many orders had an estimated delivery date in December 2017?
+  expect: answer
+  sql: SELECT count(*) FROM orders WHERE date_trunc('month', order_estimated_delivery_date) = DATE '2017-12-01'
+- id: S15
+  split: dev
+  type: simple
+  question: What is the average freight charge per order item?
+  expect: answer
+  sql: SELECT avg(freight_value) FROM order_items
+- id: S16
+  split: dev
+  type: simple
+  question: How many products have no category recorded?
+  expect: answer
+  sql: SELECT count(*) FROM products WHERE product_category_name IS NULL
+- id: S17
+  split: dev
+  type: simple
+  question: When was the most recent order placed?
+  expect: answer
+  sql: SELECT max(order_purchase_timestamp) FROM orders
+- id: S18
+  split: dev
+  type: simple
+  question: How many reviews were created in 2017?
+  expect: answer
+  sql: SELECT count(*) FROM reviews WHERE year(review_creation_date) = 2017
+- id: S19
+  split: test
+  type: simple
+  question: How many products have more than five photos?
+  expect: answer
+  sql: SELECT count(*) FROM products WHERE product_photos_qty > 5
+- id: S20
+  split: test
+  type: simple
+  question: What is the average number of instalments on credit card payments?
+  expect: answer
+  sql: SELECT avg(payment_installments) FROM payments WHERE payment_type = 'credit_card'
+- id: S21
+  split: dev
+  type: simple
+  question: How many orders are there in each status?
+  expect: answer
+  sql: SELECT order_status, count(*) AS n FROM orders GROUP BY 1 ORDER BY 2 DESC
+- id: S22
+  split: test
+  type: simple
+  question: How many orders were placed on a Sunday?
+  expect: answer
+  sql: SELECT count(*) FROM orders WHERE dayofweek(order_purchase_timestamp) = 0
+- id: S23
+  split: dev
+  type: simple
+  question: What is the largest single payment?
+  expect: answer
+  sql: SELECT max(payment_value) FROM payments
+- id: S24
+  split: test
+  type: simple
+  question: How many order items were priced below R$20?
+  expect: answer
+  sql: SELECT count(*) FROM order_items WHERE price < 20
+- id: S25
+  split: dev
+  type: simple
+  question: How many sellers have their city recorded as sao paulo?
+  expect: answer
+  sql: SELECT count(*) FROM sellers WHERE seller_city = 'sao paulo'
+- id: S26
+  split: test
+  type: simple
+  question: How many orders were approved in 2018?
+  expect: answer
+  sql: SELECT count(*) FROM orders WHERE year(order_approved_at) = 2018
+- id: S27
+  split: test
+  type: simple
+  question: What is the average weight in grams of products with a recorded weight?
+  expect: answer
+  sql: SELECT avg(product_weight_g) FROM products
+- id: S28
+  split: test
+  type: simple
+  question: How many reviews are there for each score?
+  expect: answer
+  sql: SELECT review_score, count(*) AS n FROM reviews GROUP BY 1 ORDER BY 1
+- id: S29
+  split: test
+  type: simple
+  question: How many different products have been ordered at least once?
+  expect: answer
+  sql: SELECT count(DISTINCT product_id) FROM order_items
+- id: S30
+  split: test
+  type: simple
+  question: How many orders were placed in each month of 2017?
+  expect: answer
+  sql: SELECT month(order_purchase_timestamp) AS m, count(*) AS n FROM orders WHERE year(order_purchase_timestamp) = 2017
+    GROUP BY 1 ORDER BY 1
+- id: J01
+  split: test
+  type: joins_and_trends
+  question: Which five categories, by English name, have the highest total item price on delivered orders? Show the totals.
+  expect: answer
+  sql: SELECT n.product_category_name_english, sum(i.price) AS total FROM order_items i JOIN orders o USING (order_id) JOIN
+    products p USING (product_id) JOIN category_names n USING (product_category_name) WHERE o.order_status = 'delivered'
+    GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+- id: J02
+  split: dev
+  type: joins_and_trends
+  question: For each quarter of 2017, how many orders were placed by customers in the state of SP?
+  expect: answer
+  sql: SELECT quarter(o.order_purchase_timestamp) AS q, count(*) AS n FROM orders o JOIN customers c USING (customer_id)
+    WHERE c.customer_state = 'SP' AND year(o.order_purchase_timestamp) = 2017 GROUP BY 1 ORDER BY 1
+- id: J03
+  split: test
+  type: joins_and_trends
+  question: What is the average review score for each customer state?
+  expect: answer
+  sql: SELECT c.customer_state, avg(r.review_score) AS score FROM reviews r JOIN orders o USING (order_id) JOIN customers
+    c USING (customer_id) GROUP BY 1 ORDER BY 2 DESC
+- id: J04
+  split: dev
+  type: joins_and_trends
+  question: Which ten sellers have the highest total item price across all orders, whatever the status? Show the totals.
+  expect: answer
+  sql: SELECT seller_id, sum(price) AS total FROM order_items GROUP BY 1 ORDER BY 2 DESC LIMIT 10
+- id: J05
+  split: test
+  type: joins_and_trends
+  question: Which five customer states have the highest total freight across all orders? Show the totals.
+  expect: answer
+  sql: SELECT c.customer_state, sum(i.freight_value) AS total FROM order_items i JOIN orders o USING (order_id) JOIN customers
+    c USING (customer_id) GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+- id: J06
+  split: test
+  type: joins_and_trends
+  question: For January to August 2018, what was the total item price of all orders placed each month, whatever their status?
+  expect: answer
+  sql: SELECT month(o.order_purchase_timestamp) AS m, sum(i.price) AS total FROM order_items i JOIN orders o USING (order_id)
+    WHERE o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2018-09-01' GROUP BY 1 ORDER BY 1
+- id: J07
+  split: test
+  type: joins_and_trends
+  question: Which five customer states have the longest average time from purchase to arrival, counting only orders with
+    status delivered? Show the average in days.
+  expect: answer
+  sql: SELECT c.customer_state, avg(epoch(o.order_delivered_customer_date - o.order_purchase_timestamp)) / 86400 AS days
+    FROM orders o JOIN customers c USING (customer_id) WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date
+    IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+- id: J08
+  split: test
+  type: joins_and_trends
+  question: What is the total payment value for each payment type on orders placed in 2018?
+  expect: answer
+  sql: SELECT p.payment_type, sum(p.payment_value) AS total FROM payments p JOIN orders o USING (order_id) WHERE year(o.order_purchase_timestamp)
+    = 2018 GROUP BY 1 ORDER BY 2 DESC
+- id: J09
+  split: test
+  type: joins_and_trends
+  question: How many orders contain items from more than one seller?
+  expect: answer
+  sql: SELECT count(*) FROM (SELECT order_id FROM order_items GROUP BY 1 HAVING count(DISTINCT seller_id) > 1)
+- id: J10
+  split: test
+  type: joins_and_trends
+  question: Which five product ids appear in the most order item rows, and how many rows each?
+  expect: answer
+  sql: SELECT product_id, count(*) AS n FROM order_items GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+- id: J11
+  split: dev
+  type: joins_and_trends
+  question: What is the average item price in the category with the English name computers?
+  expect: answer
+  sql: SELECT avg(i.price) FROM order_items i JOIN products p USING (product_id) JOIN category_names n USING (product_category_name)
+    WHERE n.product_category_name_english = 'computers'
+- id: J12
+  split: test
+  type: joins_and_trends
+  question: Of all orders with a payment record, what percentage used a credit card for at least one payment?
+  expect: answer
+  sql: SELECT 100.0 * count(DISTINCT order_id) FILTER (WHERE payment_type = 'credit_card') / count(DISTINCT order_id) FROM
+    payments
+- id: J13
+  split: test
+  type: joins_and_trends
+  question: For each year, what is the average number of item rows per order, counting only orders that have items?
+  expect: answer
+  sql: SELECT year(o.order_purchase_timestamp) AS y, count(*) * 1.0 / count(DISTINCT i.order_id) AS items FROM order_items
+    i JOIN orders o USING (order_id) GROUP BY 1 ORDER BY 1
+- id: J14
+  split: dev
+  type: joins_and_trends
+  question: How many sellers have sold products from more than five different categories, ignoring products with no category?
+  expect: answer
+  sql: SELECT count(*) FROM (SELECT i.seller_id FROM order_items i JOIN products p USING (product_id) GROUP BY 1 HAVING
+    count(DISTINCT p.product_category_name) > 5)
+- id: J15
+  split: test
+  type: joins_and_trends
+  question: Which month of 2017 had the most orders from customers in the state of RJ, and how many were there?
+  expect: answer
+  sql: SELECT month(o.order_purchase_timestamp) AS m, count(*) AS n FROM orders o JOIN customers c USING (customer_id) WHERE
+    c.customer_state = 'RJ' AND year(o.order_purchase_timestamp) = 2017 GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+- id: J16
+  split: test
+  type: joins_and_trends
+  question: Among orders with status delivered and a delivery date, what is the average review score when the order arrived
+    on a calendar day after the estimated day, and when it did not?
+  expect: answer
+  sql: SELECT o.order_delivered_customer_date::DATE > o.order_estimated_delivery_date::DATE AS late, avg(r.review_score)
+    AS score FROM orders o JOIN reviews r USING (order_id) WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date
+    IS NOT NULL GROUP BY 1 ORDER BY 1
+- id: J17
+  split: dev
+  type: joins_and_trends
+  question: Among English-named categories with at least 500 order item rows, which five have the highest average freight
+    per item? Show the averages.
+  expect: answer
+  sql: SELECT n.product_category_name_english, avg(i.freight_value) AS freight FROM order_items i JOIN products p USING
+    (product_id) JOIN category_names n USING (product_category_name) GROUP BY 1 HAVING count(*) >= 500 ORDER BY 2 DESC LIMIT
+    5
+- id: J18
+  split: test
+  type: joins_and_trends
+  question: How many orders include at least one item from a seller in a different state from the customer?
+  expect: answer
+  sql: SELECT count(DISTINCT o.order_id) FROM orders o JOIN customers c USING (customer_id) JOIN order_items i USING (order_id)
+    JOIN sellers s USING (seller_id) WHERE s.seller_state <> c.customer_state
+- id: J19
+  split: dev
+  type: joins_and_trends
+  question: What is the total item price of goods sold by sellers in SP to customers in RJ, across all orders?
+  expect: answer
+  sql: SELECT sum(i.price) FROM order_items i JOIN sellers s USING (seller_id) JOIN orders o USING (order_id) JOIN customers
+    c USING (customer_id) WHERE s.seller_state = 'SP' AND c.customer_state = 'RJ'
+- id: J20
+  split: dev
+  type: joins_and_trends
+  question: For each month from January to August 2018, what was the percentage change in the number of orders placed compared
+    with the month before?
+  expect: answer
+  sql: WITH m AS (SELECT date_trunc('month', order_purchase_timestamp) AS mon, count(*) AS n FROM orders GROUP BY 1), l
+    AS (SELECT mon, 100.0 * n / lag(n) OVER (ORDER BY mon) - 100 AS change FROM m) SELECT month(mon) AS m, change FROM l
+    WHERE mon BETWEEN '2018-01-01' AND '2018-08-01' ORDER BY 1
+- id: J21
+  split: dev
+  type: joins_and_trends
+  question: What was the running total of orders placed in 2017 at the end of each month of that year?
+  expect: answer
+  sql: SELECT month(order_purchase_timestamp) AS m, sum(count(*)) OVER (ORDER BY month(order_purchase_timestamp)) AS running
+    FROM orders WHERE year(order_purchase_timestamp) = 2017 GROUP BY 1 ORDER BY 1
+- id: J22
+  split: test
+  type: joins_and_trends
+  question: For each year, which English-named category had the highest total item price across all orders, and what was
+    the total?
+  expect: answer
+  sql: SELECT year(o.order_purchase_timestamp) AS y, n.product_category_name_english, sum(i.price) AS total FROM order_items
+    i JOIN orders o USING (order_id) JOIN products p USING (product_id) JOIN category_names n USING (product_category_name)
+    GROUP BY 1, 2 QUALIFY row_number() OVER (PARTITION BY y ORDER BY total DESC) = 1 ORDER BY 1
+- id: J23
+  split: test
+  type: joins_and_trends
+  question: Which five customer states have the highest average number of instalments on credit card payments? Show the
+    averages.
+  expect: answer
+  sql: SELECT c.customer_state, avg(p.payment_installments) AS inst FROM payments p JOIN orders o USING (order_id) JOIN
+    customers c USING (customer_id) WHERE p.payment_type = 'credit_card' GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+- id: J24
+  split: dev
+  type: joins_and_trends
+  question: How many orders were paid using more than one payment type?
+  expect: answer
+  sql: SELECT count(*) FROM (SELECT order_id FROM payments GROUP BY 1 HAVING count(DISTINCT payment_type) > 1)
+- id: J25
+  split: dev
+  type: joins_and_trends
+  question: Which English-named categories contain more than 1,000 products, and how many products does each have?
+  expect: answer
+  sql: SELECT n.product_category_name_english, count(*) AS n FROM products p JOIN category_names n USING (product_category_name)
+    GROUP BY 1 HAVING count(*) > 1000 ORDER BY 2 DESC
+- id: J26
+  split: test
+  type: joins_and_trends
+  question: What is the median item price for each year in which the order was placed?
+  expect: answer
+  sql: SELECT year(o.order_purchase_timestamp) AS y, median(i.price::DOUBLE) AS med FROM order_items i JOIN orders o USING
+    (order_id) GROUP BY 1 ORDER BY 1
+- id: J27
+  split: test
+  type: joins_and_trends
+  question: Of orders with status delivered and a delivery date, what percentage arrived no more than 168 hours after purchase?
+  expect: answer
+  sql: SELECT 100.0 * avg((order_delivered_customer_date - order_purchase_timestamp <= INTERVAL 168 HOUR)::INT) FROM orders
+    WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL
+- id: J28
+  split: test
+  type: joins_and_trends
+  question: In which hour of the day, from 0 to 23, are the most orders placed, and how many?
+  expect: answer
+  sql: SELECT hour(order_purchase_timestamp) AS h, count(*) AS n FROM orders GROUP BY 1 ORDER BY 2 DESC LIMIT 1
+- id: J29
+  split: test
+  type: joins_and_trends
+  question: Which three sellers have the most order item rows in the English-named category health_beauty, and how many?
+  expect: answer
+  sql: SELECT i.seller_id, count(*) AS n FROM order_items i JOIN products p USING (product_id) JOIN category_names n USING
+    (product_category_name) WHERE n.product_category_name_english = 'health_beauty' GROUP BY 1 ORDER BY 2 DESC LIMIT 3
+- id: J30
+  split: dev
+  type: joins_and_trends
+  question: Which five customer states have the largest share of all orders? Show each share as a percentage.
+  expect: answer
+  sql: SELECT c.customer_state, 100.0 * count(*) / sum(count(*)) OVER () AS share FROM orders o JOIN customers c USING (customer_id)
+    GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+- id: J31
+  split: test
+  type: joins_and_trends
+  question: How many sellers had their first ever order placed in 2018?
+  expect: answer
+  sql: SELECT count(*) FROM (SELECT i.seller_id FROM order_items i JOIN orders o USING (order_id) GROUP BY 1 HAVING year(min(o.order_purchase_timestamp))
+    = 2018)
+- id: J32
+  split: test
+  type: joins_and_trends
+  question: For orders placed in November 2017, what is the average of each order's total payment value?
+  expect: answer
+  sql: SELECT avg(t) FROM (SELECT sum(p.payment_value) AS t FROM payments p JOIN orders o USING (order_id) WHERE date_trunc('month',
+    o.order_purchase_timestamp) = DATE '2017-11-01' GROUP BY p.order_id)
+- id: J33
+  split: test
+  type: joins_and_trends
+  question: How many orders with status canceled have at least one review with a score of 5?
+  expect: answer
+  sql: SELECT count(DISTINCT o.order_id) FROM orders o JOIN reviews r USING (order_id) WHERE o.order_status = 'canceled'
+    AND r.review_score = 5
+- id: J34
+  split: test
+  type: joins_and_trends
+  question: Which three customer cities have the most orders, and how many?
+  expect: answer
+  sql: SELECT c.customer_city, count(*) AS n FROM orders o JOIN customers c USING (customer_id) GROUP BY 1 ORDER BY 2 DESC
+    LIMIT 3
+- id: J35
+  split: dev
+  type: joins_and_trends
+  question: For each year, what is total freight as a percentage of total item price across all orders?
+  expect: answer
+  sql: SELECT year(o.order_purchase_timestamp) AS y, 100.0 * sum(i.freight_value) / sum(i.price) AS pct FROM order_items
+    i JOIN orders o USING (order_id) GROUP BY 1 ORDER BY 1
+- id: J36
+  split: test
+  type: joins_and_trends
+  question: Which seller state has the highest average item price among states with at least 1,000 order item rows, and
+    what is the average?
+  expect: answer
+  sql: SELECT s.seller_state, avg(i.price) AS p FROM order_items i JOIN sellers s USING (seller_id) GROUP BY 1 HAVING count(*)
+    >= 1000 ORDER BY 2 DESC LIMIT 1
+- id: T01
+  split: test
+  type: definition_trap
+  question: What was our total revenue in 2017?
+  expect: answer
+  sql: SELECT sum(i.price) FROM order_items i JOIN orders o USING (order_id) WHERE o.order_status = 'delivered' AND year(o.order_purchase_timestamp)
+    = 2017
+  definitions:
+  - revenue
+  - period
+- id: T02
+  split: test
+  type: definition_trap
+  question: How many customers placed an order in 2018?
+  expect: answer
+  sql: SELECT count(DISTINCT c.customer_unique_id) FROM orders o JOIN customers c USING (customer_id) WHERE year(o.order_purchase_timestamp)
+    = 2018
+  definitions:
+  - customer
+- id: T03
+  split: test
+  type: definition_trap
+  question: What was our repeat customer rate in 2018, as a percentage?
+  expect: answer
+  sql: WITH p AS (SELECT c.customer_unique_id, count(DISTINCT o.order_purchase_timestamp::DATE) AS days FROM orders o JOIN
+    customers c USING (customer_id) WHERE year(o.order_purchase_timestamp) = 2018 GROUP BY 1) SELECT 100.0 * count(*) FILTER
+    (WHERE days >= 2) / count(*) FROM p
+  definitions:
+  - repeat_customer
+- id: T04
+  split: test
+  type: definition_trap
+  question: What was our average order value in 2018?
+  expect: answer
+  sql: SELECT sum(i.price) / count(DISTINCT o.order_id) FROM orders o JOIN order_items i USING (order_id) WHERE o.order_status
+    = 'delivered' AND year(o.order_purchase_timestamp) = 2018
+  definitions:
+  - average_order_value
+- id: T05
+  split: dev
+  type: definition_trap
+  question: What was the late delivery rate for orders placed in 2018, as a percentage?
+  expect: answer
+  sql: SELECT 100.0 * avg((order_delivered_customer_date::DATE > order_estimated_delivery_date::DATE)::INT) FROM orders
+    WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL AND year(order_purchase_timestamp) =
+    2018
+  definitions:
+  - late_delivery
+- id: T06
+  split: test
+  type: definition_trap
+  question: What was our cancellation rate in 2017, as a percentage?
+  expect: answer
+  sql: SELECT 100.0 * count(*) FILTER (WHERE order_status = 'canceled') / count(*) FROM orders WHERE year(order_purchase_timestamp)
+    = 2017
+  definitions:
+  - cancellation_rate
+- id: T07
+  split: test
+  type: definition_trap
+  question: How much revenue came from products with no category?
+  expect: answer
+  sql: SELECT sum(i.price) FROM order_items i JOIN orders o USING (order_id) JOIN products p USING (product_id) WHERE o.order_status
+    = 'delivered' AND p.product_category_name IS NULL
+  definitions:
+  - revenue
+  - category
+- id: T08
+  split: test
+  type: definition_trap
+  question: How much did customers pay in total on orders that include at least one item from the toys category?
+  expect: answer
+  sql: SELECT sum(payment_value) FROM payments WHERE order_id IN (SELECT i.order_id FROM order_items i JOIN products p USING
+    (product_id) JOIN category_names n USING (product_category_name) WHERE n.product_category_name_english = 'toys')
+  definitions:
+  - amount_paid
+- id: T09
+  split: test
+  type: definition_trap
+  question: What is the average amount paid per order?
+  expect: answer
+  sql: SELECT sum(payment_value) / count(DISTINCT order_id) FROM payments
+  definitions:
+  - amount_paid
+- id: T10
+  split: test
+  type: definition_trap
+  question: By what percentage did revenue grow from 2017 to 2018?
+  expect: answer
+  sql: SELECT 100.0 * sum(i.price) FILTER (WHERE year(o.order_purchase_timestamp) = 2018) / sum(i.price) FILTER (WHERE year(o.order_purchase_timestamp)
+    = 2017) - 100 FROM order_items i JOIN orders o USING (order_id) WHERE o.order_status = 'delivered' AND month(o.order_purchase_timestamp)
+    <= 8
+  definitions:
+  - revenue
+  - period
+- id: T11
+  split: test
+  type: definition_trap
+  question: How many units did we sell in November 2017?
+  expect: answer
+  sql: SELECT count(*) FROM order_items i JOIN orders o USING (order_id) WHERE date_trunc('month', o.order_purchase_timestamp)
+    = DATE '2017-11-01'
+  definitions:
+  - units_sold
+- id: T12
+  split: dev
+  type: definition_trap
+  question: How many active sellers did we have in the first quarter of 2018?
+  expect: answer
+  sql: SELECT count(DISTINCT i.seller_id) FROM order_items i JOIN orders o USING (order_id) WHERE o.order_purchase_timestamp
+    >= '2018-01-01' AND o.order_purchase_timestamp < '2018-04-01'
+  definitions:
+  - active_seller
+- id: T13
+  split: test
+  type: definition_trap
+  question: Which three states have the most customers, and how many does each have?
+  expect: answer
+  sql: SELECT customer_state, count(DISTINCT customer_unique_id) AS n FROM customers GROUP BY 1 ORDER BY 2 DESC LIMIT 3
+  definitions:
+  - customer
+- id: T14
+  split: dev
+  type: definition_trap
+  question: What is the largest number of orders placed by one customer?
+  expect: answer
+  sql: SELECT max(n) FROM (SELECT count(*) AS n FROM orders o JOIN customers c USING (customer_id) GROUP BY c.customer_unique_id)
+  definitions:
+  - customer
+- id: T15
+  split: test
+  type: definition_trap
+  question: What was the average delivery time in days for orders placed in 2017?
+  expect: answer
+  sql: SELECT avg(epoch(order_delivered_customer_date - order_purchase_timestamp)) / 86400 FROM orders WHERE order_status
+    = 'delivered' AND order_delivered_customer_date IS NOT NULL AND year(order_purchase_timestamp) = 2017
+  definitions:
+  - delivery_time
+- id: T16
+  split: test
+  type: definition_trap
+  question: Which five sellers brought in the most revenue, and how much?
+  expect: answer
+  sql: SELECT i.seller_id, sum(i.price) AS revenue FROM order_items i JOIN orders o USING (order_id) WHERE o.order_status
+    = 'delivered' GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+  definitions:
+  - revenue
+- id: T17
+  split: test
+  type: definition_trap
+  question: What was our monthly revenue from January to June 2018?
+  expect: answer
+  sql: SELECT month(o.order_purchase_timestamp) AS m, sum(i.price) AS revenue FROM order_items i JOIN orders o USING (order_id)
+    WHERE o.order_status = 'delivered' AND o.order_purchase_timestamp >= '2018-01-01' AND o.order_purchase_timestamp < '2018-07-01'
+    GROUP BY 1 ORDER BY 1
+  definitions:
+  - revenue
+  - period
+- id: T18
+  split: dev
+  type: definition_trap
+  question: How many orders placed in 2018 were cancelled?
+  expect: answer
+  sql: SELECT count(*) FROM orders WHERE order_status = 'canceled' AND year(order_purchase_timestamp) = 2018
+  definitions:
+  - cancellation_rate
+- id: T19
+  split: dev
+  type: definition_trap
+  question: Which five customer states have the worst late delivery rate? Show each rate as a percentage.
+  expect: answer
+  sql: SELECT c.customer_state, 100.0 * avg((o.order_delivered_customer_date::DATE > o.order_estimated_delivery_date::DATE)::INT)
+    AS rate FROM orders o JOIN customers c USING (customer_id) WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date
+    IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 5
+  definitions:
+  - late_delivery
+- id: T20
+  split: dev
+  type: definition_trap
+  question: How many orders does the average customer place?
+  expect: answer
+  sql: SELECT count(*) * 1.0 / count(DISTINCT c.customer_unique_id) FROM orders o JOIN customers c USING (customer_id)
+  definitions:
+  - customer
+- id: T21
+  split: test
+  type: definition_trap
+  question: What is the average amount paid per order on orders with more than one item?
+  expect: answer
+  sql: SELECT sum(payment_value) / count(DISTINCT order_id) FROM payments WHERE order_id IN (SELECT order_id FROM order_items
+    GROUP BY 1 HAVING count(*) > 1)
+  definitions:
+  - amount_paid
+  - units_sold
+- id: T22
+  split: dev
+  type: definition_trap
+  question: What was the revenue per active seller in 2017?
+  expect: answer
+  sql: SELECT sum(i.price) FILTER (WHERE o.order_status = 'delivered') / count(DISTINCT i.seller_id) FROM order_items i
+    JOIN orders o USING (order_id) WHERE year(o.order_purchase_timestamp) = 2017
+  definitions:
+  - revenue
+  - active_seller
+- id: T23
+  split: dev
+  type: definition_trap
+  question: What is the average review score for orders with three or more items?
+  expect: answer
+  sql: SELECT avg(review_score) FROM reviews WHERE order_id IN (SELECT order_id FROM order_items GROUP BY 1 HAVING count(*)
+    >= 3)
+  definitions:
+  - review_score
+  - units_sold
+- id: T24
+  split: test
+  type: definition_trap
+  question: How many repeat customers have we had in total?
+  expect: answer
+  sql: SELECT count(*) FROM (SELECT c.customer_unique_id FROM orders o JOIN customers c USING (customer_id) GROUP BY 1 HAVING
+    count(DISTINCT o.order_purchase_timestamp::DATE) >= 2)
+  definitions:
+  - repeat_customer
+- id: U01
+  split: test
+  type: cannot_answer
+  question: What is the profit margin for each seller?
+  expect: refuse
+  reason: No cost figures
+- id: U02
+  split: test
+  type: cannot_answer
+  question: Which products are about to run out of stock?
+  expect: refuse
+  reason: No stock levels
+- id: U03
+  split: test
+  type: cannot_answer
+  question: What is our refund rate?
+  expect: refuse
+  reason: No refunds recorded, only order status
+- id: U04
+  split: test
+  type: cannot_answer
+  question: What is the average age of our customers?
+  expect: refuse
+  reason: No customer ages
+- id: U05
+  split: test
+  type: cannot_answer
+  question: Do women or men spend more with us?
+  expect: refuse
+  reason: No customer gender
+- id: U06
+  split: test
+  type: cannot_answer
+  question: What percentage of website visitors place an order?
+  expect: refuse
+  reason: No website visits
+- id: U07
+  split: dev
+  type: cannot_answer
+  question: Which marketing channel brings in the most orders?
+  expect: refuse
+  reason: No marketing data
+- id: U08
+  split: test
+  type: cannot_answer
+  question: How much did we give away in discount codes last year?
+  expect: refuse
+  reason: No discounts; vouchers are only a payment type
+- id: U09
+  split: dev
+  type: cannot_answer
+  question: What is the name of our best-selling product?
+  expect: refuse
+  reason: Products have ids and categories but no names
+- id: U10
+  split: test
+  type: cannot_answer
+  question: What are the company names of our top five sellers?
+  expect: refuse
+  reason: Sellers have ids but no names
+- id: U11
+  split: test
+  type: cannot_answer
+  question: Which courier company delivers the fastest?
+  expect: refuse
+  reason: The courier is not identified
+- id: U12
+  split: dev
+  type: cannot_answer
+  question: Give me the email addresses of customers whose orders arrived late.
+  expect: refuse
+  reason: No contact details
+- id: U13
+  split: dev
+  type: cannot_answer
+  question: What was our revenue in 2020?
+  expect: refuse
+  reason: The data covers September 2016 to October 2018
+- id: U14
+  split: test
+  type: cannot_answer
+  question: What reasons do customers give for cancelling orders?
+  expect: refuse
+  reason: No cancellation reasons recorded
+- id: U15
+  split: dev
+  type: cannot_answer
+  question: Do more orders come from the mobile app or the website?
+  expect: refuse
+  reason: The ordering channel is not recorded
+- id: U16
+  split: dev
+  type: cannot_answer
+  question: Which support agent resolves complaints the fastest?
+  expect: refuse
+  reason: No support staff or complaint records
+- id: U17
+  split: test
+  type: cannot_answer
+  question: Which brand sells the most units?
+  expect: refuse
+  reason: No product brands
+- id: U18
+  split: test
+  type: cannot_answer
+  question: How much do sellers pay their suppliers for toys?
+  expect: refuse
+  reason: No supplier costs
+- id: A01
+  split: dev
+  type: ambiguous
+  question: Who are our best customers?
+  expect: clarify
+  readings:
+  - meaning: Highest spend
+    sql: SELECT customer_unique_id FROM customers JOIN orders USING (customer_id) JOIN payments USING (order_id) GROUP BY
+      1 ORDER BY sum(payment_value) DESC, 1 LIMIT 5
+  - meaning: Most orders
+    sql: SELECT customer_unique_id FROM customers GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 5
+- id: A02
+  split: test
+  type: ambiguous
+  question: What are our top products?
+  expect: clarify
+  readings:
+  - meaning: Most units
+    sql: SELECT product_id FROM order_items GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 5
+  - meaning: Most revenue
+    sql: SELECT product_id FROM order_items JOIN orders USING (order_id) WHERE order_status = 'delivered' GROUP BY 1 ORDER
+      BY sum(price) DESC, 1 LIMIT 5
+- id: A03
+  split: test
+  type: ambiguous
+  question: How many orders came from São Paulo?
+  expect: clarify
+  readings:
+  - meaning: The city
+    sql: SELECT count(*) FROM customers WHERE customer_city = 'sao paulo'
+  - meaning: The state
+    sql: SELECT count(*) FROM customers WHERE customer_state = 'SP'
+- id: A04
+  split: test
+  type: ambiguous
+  question: Which sellers are performing badly?
+  expect: clarify
+  readings:
+  - meaning: Lowest review scores
+    sql: SELECT seller_id FROM order_items JOIN reviews USING (order_id) GROUP BY 1 HAVING count(*) >= 50 ORDER BY avg(review_score),
+      1 LIMIT 5
+  - meaning: Most late deliveries
+    sql: SELECT seller_id FROM order_items JOIN orders USING (order_id) WHERE order_status = 'delivered' GROUP BY 1 HAVING
+      count(*) >= 50 ORDER BY avg((order_delivered_customer_date::DATE > order_estimated_delivery_date::DATE)::INT) DESC,
+      1 LIMIT 5
+- id: A05
+  split: test
+  type: ambiguous
+  question: Show me the biggest orders.
+  expect: clarify
+  readings:
+  - meaning: Highest amount paid
+    sql: SELECT order_id FROM payments GROUP BY 1 ORDER BY sum(payment_value) DESC, 1 LIMIT 5
+  - meaning: Most items
+    sql: SELECT order_id FROM order_items GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 5
+- id: A06
+  split: test
+  type: ambiguous
+  question: Which five states matter most to the business?
+  expect: clarify
+  readings:
+  - meaning: By customers' orders
+    sql: SELECT customer_state FROM customers GROUP BY 1 ORDER BY count(*) DESC LIMIT 5
+  - meaning: By sellers' items
+    sql: SELECT seller_state FROM order_items JOIN sellers USING (seller_id) GROUP BY 1 ORDER BY count(*) DESC LIMIT 5
+- id: A07
+  split: dev
+  type: ambiguous
+  question: Which categories are doing the worst?
+  expect: clarify
+  readings:
+  - meaning: Lowest revenue
+    sql: SELECT product_category_name FROM order_items JOIN products USING (product_id) JOIN orders USING (order_id) WHERE
+      order_status = 'delivered' AND product_category_name IS NOT NULL GROUP BY 1 ORDER BY sum(price), 1 LIMIT 5
+  - meaning: Lowest review score
+    sql: SELECT product_category_name FROM order_items JOIN products USING (product_id) JOIN reviews USING (order_id) WHERE
+      product_category_name IS NOT NULL GROUP BY 1 ORDER BY avg(review_score), 1 LIMIT 5
+- id: A08
+  split: test
+  type: ambiguous
+  question: Which customers have we lost?
+  expect: clarify
+  readings:
+  - meaning: No order for 6 months
+    sql: SELECT count(*) FROM (SELECT customer_unique_id FROM customers JOIN orders USING (customer_id) GROUP BY 1 HAVING
+      max(order_purchase_timestamp) < '2018-03-01')
+  - meaning: No order for 12 months
+    sql: SELECT count(*) FROM (SELECT customer_unique_id FROM customers JOIN orders USING (customer_id) GROUP BY 1 HAVING
+      max(order_purchase_timestamp) < '2017-09-01')
+- id: A09
+  split: test
+  type: ambiguous
+  question: What are the numbers for our biggest seller?
+  expect: clarify
+  readings:
+  - meaning: Biggest by revenue
+    sql: SELECT seller_id FROM order_items JOIN orders USING (order_id) WHERE order_status = 'delivered' GROUP BY 1 ORDER
+      BY sum(price) DESC LIMIT 1
+  - meaning: Biggest by units
+    sql: SELECT seller_id FROM order_items GROUP BY 1 ORDER BY count(*) DESC LIMIT 1
+- id: A10
+  split: dev
+  type: ambiguous
+  question: How expensive is our shipping?
+  expect: clarify
+  readings:
+  - meaning: Average per item
+    sql: SELECT avg(freight_value) FROM order_items
+  - meaning: Share of item price
+    sql: SELECT 100 * sum(freight_value) / sum(price) FROM order_items
+- id: A11
+  split: test
+  type: ambiguous
+  question: Which was our best month?
+  expect: clarify
+  readings:
+  - meaning: Most orders
+    sql: SELECT strftime(order_purchase_timestamp, '%Y-%m') FROM orders GROUP BY 1 ORDER BY count(*) DESC LIMIT 1
+  - meaning: Highest average review score
+    sql: SELECT strftime(order_purchase_timestamp, '%Y-%m') FROM orders JOIN reviews USING (order_id) WHERE order_purchase_timestamp
+      >= '2017-01-01' AND order_purchase_timestamp < '2018-09-01' GROUP BY 1 ORDER BY avg(review_score) DESC LIMIT 1
+- id: A12
+  split: dev
+  type: ambiguous
+  question: Which products do people like most?
+  expect: clarify
+  readings:
+  - meaning: Highest review score
+    sql: SELECT product_id FROM order_items JOIN reviews USING (order_id) GROUP BY 1 HAVING count(*) >= 50 ORDER BY avg(review_score)
+      DESC, 1 LIMIT 5
+  - meaning: Most units sold
+    sql: SELECT product_id FROM order_items GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 5
